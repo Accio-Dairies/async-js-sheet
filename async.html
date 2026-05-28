@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Async JavaScript — Question Sheet</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-elev: #161922;
+    --bg-soft: #1c2030;
+    --border: #262a3a;
+    --text: #e6e7ee;
+    --text-dim: #9aa0b4;
+    --accent: #f7df1e;       /* JS yellow */
+    --accent-2: #ff9f43;
+    --good: #4ade80;
+    --warn: #facc15;
+    --hover: #1f2333;
+    --shadow: 0 4px 20px rgba(0,0,0,.25);
+  }
+  [data-theme="light"] {
+    --bg: #f7f8fb;
+    --bg-elev: #ffffff;
+    --bg-soft: #f0f2f8;
+    --border: #e4e7ef;
+    --text: #1a1d29;
+    --text-dim: #5c6479;
+    --accent: #d4a800;
+    --accent-2: #e8740c;
+    --good: #16a34a;
+    --warn: #d97706;
+    --hover: #eef0f7;
+    --shadow: 0 4px 20px rgba(0,0,0,.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header.top {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 18px;
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .brand .logo {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    color: #0f1115; font-weight: 900; font-size: 14px;
+  }
+  .progress-wrap { flex: 1; display: flex; align-items: center; gap: 12px; max-width: 500px; }
+  .progress-bar { flex: 1; height: 8px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .4s ease; }
+  .progress-text { font-size: 13px; color: var(--text-dim); white-space: nowrap; min-width: 70px; text-align: right; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    background: var(--bg-soft); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; transition: all .15s;
+  }
+  .icon-btn:hover { background: var(--hover); }
+
+  .layout { display: grid; grid-template-columns: 260px 1fr; gap: 0; max-width: 1280px; margin: 0 auto; }
+  aside.sidebar {
+    position: sticky; top: 65px;
+    height: calc(100vh - 65px); overflow-y: auto;
+    padding: 24px 16px; border-right: 1px solid var(--border);
+  }
+  aside .side-title {
+    font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    color: var(--text-dim); text-transform: uppercase;
+    margin: 0 0 12px 8px;
+  }
+  aside ul { list-style: none; padding: 0; margin: 0; }
+  aside li a {
+    display: flex; justify-content: space-between; align-items: center;
+    text-decoration: none; color: var(--text-dim);
+    padding: 8px 12px; border-radius: 8px;
+    font-size: 14px; margin-bottom: 2px; transition: all .15s;
+  }
+  aside li a:hover { background: var(--hover); color: var(--text); }
+  aside li a.active { background: var(--bg-soft); color: var(--text); font-weight: 600; }
+  aside li a .count {
+    font-size: 11px; background: var(--bg-soft); color: var(--text-dim);
+    padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border);
+  }
+  aside li a.active .count { background: var(--accent); color: #0f1115; border-color: transparent; }
+
+  main { padding: 32px 36px 80px; max-width: 900px; }
+
+  .topic { margin-bottom: 56px; scroll-margin-top: 90px; }
+  .topic-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .topic-num {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--bg-soft);
+    padding: 4px 10px; border-radius: 6px; letter-spacing: .05em;
+  }
+  .topic h2 { font-size: 26px; margin: 0; font-weight: 700; }
+  .topic .topic-sub { color: var(--text-dim); font-size: 14px; margin: 6px 0 20px; }
+
+  .qsection {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px 0;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .qsection-title {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    font-size: 13px; font-weight: 700;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em;
+  }
+  .qsection-title.theory::before { content: "📚"; font-size: 16px; }
+  .qsection-title.practical::before { content: "🛠"; font-size: 16px; }
+  .qsection-title.predict::before { content: "🔮"; font-size: 16px; }
+
+  ul.qlist { list-style: none; padding: 0; margin: 0; }
+  ul.qlist li.q {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+  ul.qlist li.q:last-child { border-bottom: none; }
+  ul.qlist li.q:hover { background: var(--bg-soft); }
+  ul.qlist li.q.done .qtext { text-decoration: line-through; color: var(--text-dim); opacity: .65; }
+
+  .checkbox {
+    width: 18px; height: 18px; margin-top: 4px;
+    accent-color: var(--good); cursor: pointer; flex-shrink: 0;
+  }
+  .qtext { flex: 1; font-size: 15px; }
+  .qtext code {
+    background: var(--bg-soft); padding: 1px 6px;
+    border-radius: 4px; font-size: 13px;
+    border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .qactions { display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+  ul.qlist li.q:hover .qactions { opacity: 1; }
+  .qactions button {
+    background: transparent; color: var(--text-dim);
+    border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 6px;
+    cursor: pointer; font-size: 11px; transition: all .15s;
+  }
+  .qactions button:hover { background: var(--accent); color: #0f1115; border-color: transparent; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-elev);
+    border: 1px solid var(--good); color: var(--good);
+    padding: 10px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none;
+    transition: all .25s; z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  .intro {
+    background: linear-gradient(135deg, rgba(247, 223, 30, .08), rgba(255, 159, 67, .08));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px; margin-bottom: 36px;
+  }
+  .intro h1 { margin: 0 0 8px; font-size: 28px; }
+  .intro p { margin: 0; color: var(--text-dim); font-size: 14px; }
+  .intro .how {
+    margin-top: 14px; font-size: 13px; color: var(--text-dim);
+    background: var(--bg-soft); padding: 12px 14px; border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .intro .how b { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.sidebar { display: none; }
+    main { padding: 20px; }
+    header.top { padding: 12px 16px; gap: 10px; flex-wrap: wrap;}
+    .progress-wrap { order: 3; flex-basis: 100%; max-width: none; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">JS</div>
+    <span>Async JavaScript Sheet</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 0</div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="resetBtn" title="Reset progress">Reset</button>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-title">Topics</div>
+    <ul id="sideNav"></ul>
+  </aside>
+
+  <main id="content">
+    <div class="intro">
+      <h1>Async JavaScript — One Day Sheet ⚡</h1>
+      <p>Everything async, from callbacks to event loop to modules and bundlers. Solve each question yourself, then paste it into Claude / ChatGPT for evaluation.</p>
+      <div class="how">
+        <b>How to use:</b> Click <i>Copy as AI prompt</i> on any question to copy a ready-to-paste evaluator prompt. Tick the box when done. Progress saves automatically.
+      </div>
+    </div>
+    <div id="topics"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+/* ============== DATA ============== */
+const TOPICS = [
+  {
+    id: "intro-async",
+    title: "1. Intro to Asynchronous JS",
+    sub: "Sync vs async, the single thread, callbacks, and why setTimeout(0) doesn't run instantly.",
+    theory: [
+      "What is the difference between synchronous and asynchronous code? Give a real-world example.",
+      "JavaScript is single-threaded — so how does it handle async work like network requests and timers?",
+      "Difference between blocking and non-blocking code. Why is blocking the main thread bad in the browser?",
+      "What is a callback function? What is 'callback hell' and why is it painful?",
+      "Why doesn't <code>setTimeout(fn, 0)</code> run the function immediately? Where does it go?",
+      "What are Web APIs / Browser APIs? Are they part of JavaScript itself or the browser?"
+    ],
+    practical: [
+      "Write code that prints 1, 2, 3, 4, 5 with a 1-second gap using <code>setTimeout</code> in a loop. (Hint: <code>let</code> vs <code>var</code>)",
+      "Write a callback-based function <code>getUser(id, cb)</code> that returns a fake user after 500ms via the callback.",
+      "Chain 3 fake async operations using nested callbacks (callback hell) — fetchUser → fetchPosts(userId) → fetchComments(postId).",
+      "Write a function <code>delay(ms, value)</code> using only callbacks (no Promises)."
+    ],
+    predict: [
+      "Predict the output:<br><code>console.log('A'); setTimeout(()=>console.log('B'),0); console.log('C');</code>",
+      "Predict the output:<br><code>for (var i=0;i&lt;3;i++) setTimeout(()=>console.log(i),0);</code><br>Then explain how to fix it so it prints 0, 1, 2."
+    ]
+  },
+  {
+    id: "promises",
+    title: "2. Promises (with all static methods)",
+    sub: "Promises end-to-end — states, chaining, error handling, and every static helper.",
+    theory: [
+      "What is a Promise? What are its three states and how do transitions happen?",
+      "Difference between <code>.then()</code>, <code>.catch()</code>, and <code>.finally()</code>. Does <code>.finally</code> receive the value?",
+      "What do <code>Promise.resolve(x)</code> and <code>Promise.reject(x)</code> do? When are they useful?",
+      "Explain <code>Promise.all([...])</code> — what happens if even one promise rejects?",
+      "How is <code>Promise.allSettled([...])</code> different from <code>Promise.all</code>? Give a use case.",
+      "What does <code>Promise.race([...])</code> return — first resolve, or first to settle (resolve OR reject)?",
+      "How is <code>Promise.any([...])</code> different from <code>Promise.race</code>? What does it return if all reject?",
+      "Why are promises microtasks? Why does <code>Promise.then</code> run before <code>setTimeout(0)</code>?",
+      "Can a promise be cancelled? How do people work around this (hint: AbortController)?",
+      "In a <code>.then(...).then(...)</code> chain, what is the difference between <code>return</code> and <code>throw</code> inside the first <code>.then</code>?"
+    ],
+    practical: [
+      "Wrap <code>setTimeout</code> in a Promise: write <code>sleep(ms)</code> that resolves after <code>ms</code> milliseconds.",
+      "'Promisify' the callback-based <code>getUser(id, cb)</code> you wrote earlier — return a Promise instead.",
+      "Fetch 3 fake APIs in PARALLEL using <code>Promise.all</code>. Log the combined result.",
+      "Do the same with <code>Promise.allSettled</code>. Make one of them reject — show how both differ.",
+      "Implement <code>Promise.race</code> from scratch (your own version).",
+      "Chain 3 promises where each depends on the previous one's result.",
+      "Implement a <code>retry(fn, times)</code> utility that retries an async function up to N times before giving up.",
+      "Implement <code>withTimeout(promise, ms)</code> that rejects if the promise hasn't settled within <code>ms</code>."
+    ]
+  },
+  {
+    id: "async-await-fetch",
+    title: "3. async / await, fetch, Throttle & Debounce",
+    sub: "Real-world async — cleaner syntax, API calls, cancellation, and rate-limiting user input.",
+    theory: [
+      "Is <code>async/await</code> just syntactic sugar over Promises, or something more?",
+      "What does an <code>async</code> function ALWAYS return, regardless of what you return inside?",
+      "How do you handle errors with async/await? Compare <code>try/catch</code> vs <code>.catch()</code>.",
+      "Difference between awaiting sequentially vs running in parallel with <code>Promise.all</code> — performance impact?",
+      "Why does <code>fetch()</code> NOT reject the promise on a 404 or 500 response? How do you handle HTTP errors then?",
+      "What is <code>AbortController</code> and how do you cancel an in-flight <code>fetch</code>?",
+      "What is throttling? Real-world use case (e.g. scroll listener).",
+      "What is debouncing? How is it different from throttling? Real-world use case (e.g. search input)."
+    ],
+    practical: [
+      "Convert a <code>.then().then().catch()</code> chain into <code>async/await</code> with <code>try/catch</code>.",
+      "Fetch posts from <code>https://jsonplaceholder.typicode.com/posts</code> using <code>fetch</code> + async/await. Handle network and HTTP errors separately.",
+      "Fetch 3 independent endpoints IN PARALLEL using <code>await Promise.all([...])</code>.",
+      "Fetch 3 endpoints SEQUENTIALLY where each request needs data from the previous response.",
+      "Make a fetch cancellable with <code>AbortController</code> — cancel it after 100ms and handle the abort error.",
+      "Implement <code>debounce(fn, delay)</code> from scratch. Test it on an input's <code>onkeyup</code>.",
+      "Implement <code>throttle(fn, interval)</code> from scratch. Test it on a scroll listener.",
+      "Build a search bar that calls an API only AFTER the user stops typing for 400ms (debounced search)."
+    ]
+  },
+  {
+    id: "event-loop",
+    title: "4. Execution Context & Event Loop",
+    sub: "The interview classic — how JS actually runs your code. Microtasks vs macrotasks.",
+    theory: [
+      "What is the Global Execution Context (GEC)? Walk through its Creation Phase and Execution Phase.",
+      "What is the Call Stack? What happens on stack overflow?",
+      "Explain the Event Loop in your own words. What is it constantly checking?",
+      "Difference between the Macrotask queue and the Microtask queue — give 2 examples of each.",
+      "Priority rule: which queue does the event loop drain FULLY before moving on?",
+      "Where do <code>setTimeout</code>, <code>setInterval</code>, <code>setImmediate</code>, DOM events, fetch callbacks, and Promise <code>.then</code> callbacks each end up?",
+      "What is 'microtask starvation'? Can you starve the event loop?",
+      "What is hoisting? How is it explained by the Creation Phase of the execution context?",
+      "Difference between <code>var</code>, <code>let</code>, <code>const</code> hoisting — what is the 'Temporal Dead Zone'?"
+    ],
+    practical: [
+      "Build a tiny visualisation in your head (or code) of where each task goes for this snippet — and verify by running it: <code>console.log(1); setTimeout(()=>console.log(2),0); Promise.resolve().then(()=>console.log(3)); console.log(4);</code>",
+      "Demonstrate microtask starvation: write a recursive <code>Promise.resolve().then(...)</code> chain and notice that a <code>setTimeout(0)</code> never gets to run."
+    ],
+    predict: [
+      "Predict the output:<br><code>console.log('1');<br>setTimeout(()=>console.log('2'),0);<br>Promise.resolve().then(()=>console.log('3'));<br>console.log('4');</code>",
+      "Predict the output:<br><code>async function f(){console.log('A'); await null; console.log('B');}<br>f(); console.log('C');</code>",
+      "Predict the output:<br><code>setTimeout(()=>console.log('a'),0);<br>Promise.resolve().then(()=>{console.log('b'); return Promise.resolve();}).then(()=>console.log('c'));<br>setTimeout(()=>console.log('d'),0);</code>",
+      "Predict the output:<br><code>console.log(x);<br>var x = 10;<br>console.log(y);<br>let y = 20;</code>"
+    ]
+  },
+  {
+    id: "modules",
+    title: "5. Modules — Import / Export (CJS vs ESM)",
+    sub: "CommonJS (Node old-school) vs ES Modules (modern). Tree-shaking, dynamic imports.",
+    theory: [
+      "What is a module and why do we even need them in JS?",
+      "Difference between CommonJS (<code>require</code> / <code>module.exports</code>) and ES Modules (<code>import</code> / <code>export</code>).",
+      "Difference between a <b>named export</b> and a <b>default export</b>. Can a file have both?",
+      "Are ES Modules synchronous or asynchronous? What about CommonJS?",
+      "What is tree shaking? Why does ESM enable it while CommonJS does not?",
+      "Difference between <code>import x from './a'</code>, <code>import { x } from './a'</code>, and <code>import * as a from './a'</code>.",
+      "What is dynamic <code>import()</code>? Why does it return a Promise? When would you use it?",
+      "What is a 'barrel file' (re-exports), and what is the downside?",
+      "What happens with circular imports in ESM vs CJS?"
+    ],
+    practical: [
+      "Create a file <code>math.js</code> that has a default export <code>add</code> and a named export <code>multiply</code>. Import both in <code>main.js</code>.",
+      "Convert a CommonJS file (using <code>require</code> and <code>module.exports</code>) into ES module syntax.",
+      "Use dynamic <code>import()</code> to lazy-load a heavy module only when a button is clicked.",
+      "Create a barrel file <code>utils/index.js</code> that re-exports from <code>utils/string.js</code> and <code>utils/array.js</code>.",
+      "Reproduce a circular dependency between two files and explain what gets exported and when."
+    ]
+  },
+  {
+    id: "bundlers",
+    title: "6. Bundlers (basic)",
+    sub: "Why we need them, what they actually do, and how Vite differs from Webpack.",
+    theory: [
+      "What is a bundler and why do we need one? Name 3 popular ones.",
+      "Difference between a <b>bundler</b> (Webpack/Vite) and a <b>transpiler</b> (Babel/TypeScript)?",
+      "What is code splitting and how does it improve performance?",
+      "What is tree shaking and what does it require from your code (hint: ES modules, no side effects)?",
+      "What's the difference between dev mode and production mode in a bundler? (Source maps, minification, etc.)",
+      "What is HMR (Hot Module Replacement)? How is it different from a full reload?",
+      "Why is Vite so much faster than Webpack in dev mode? (Hint: native ESM + esbuild.)"
+    ],
+    practical: [
+      "Spin up a fresh Vite + React project from scratch using <code>npm create vite@latest</code>. Open it in dev mode and observe HMR.",
+      "Add a dynamic <code>import()</code> for a route component so the bundler code-splits it. Confirm a separate chunk in the build output.",
+      "Add a <code>.env</code> file with <code>VITE_API_URL</code> and read it in your code via <code>import.meta.env</code>.",
+      "Run <code>npm run build</code> on a Vite project and inspect the <code>dist/</code> folder — identify which files are JS chunks, which are CSS, and which are hashed."
+    ]
+  }
+];
+
+/* ============== RENDER ============== */
+const STORAGE_KEY = "async_js_progress_v1";
+const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+const sideNav = document.getElementById("sideNav");
+const topicsEl = document.getElementById("topics");
+let totalQs = 0;
+
+TOPICS.forEach((t, idx) => {
+  const total = (t.theory?.length || 0) + (t.practical?.length || 0) + (t.predict?.length || 0);
+  totalQs += total;
+
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#${t.id}" data-topic="${t.id}">
+    <span>${t.title}</span><span class="count" data-side-count="${t.id}">0/${total}</span>
+  </a>`;
+  sideNav.appendChild(li);
+
+  let inner = `
+    <div class="topic-header">
+      <span class="topic-num">${String(idx + 1).padStart(2, "0")}</span>
+      <h2>${t.title.replace(/^\d+\.\s*/, "")}</h2>
+    </div>
+    <p class="topic-sub">${t.sub}</p>
+  `;
+  if (t.theory?.length) {
+    inner += `<div class="qsection">
+      <div class="qsection-title theory">Theoretical</div>
+      <ul class="qlist">${t.theory.map((q, i) => questionItem(t.id, "t", i, q)).join("")}</ul>
+    </div>`;
+  }
+  if (t.practical?.length) {
+    inner += `<div class="qsection">
+      <div class="qsection-title practical">Practical</div>
+      <ul class="qlist">${t.practical.map((q, i) => questionItem(t.id, "p", i, q)).join("")}</ul>
+    </div>`;
+  }
+  if (t.predict?.length) {
+    inner += `<div class="qsection">
+      <div class="qsection-title predict">Predict the Output</div>
+      <ul class="qlist">${t.predict.map((q, i) => questionItem(t.id, "x", i, q)).join("")}</ul>
+    </div>`;
+  }
+
+  const block = document.createElement("section");
+  block.className = "topic";
+  block.id = t.id;
+  block.innerHTML = inner;
+  topicsEl.appendChild(block);
+});
+
+function questionItem(topicId, kind, i, text) {
+  const id = `${topicId}-${kind}-${i}`;
+  const checked = stored[id] ? "checked" : "";
+  const doneClass = stored[id] ? "done" : "";
+  const plain = stripHtml(text);
+  return `
+    <li class="q ${doneClass}" data-id="${id}">
+      <input type="checkbox" class="checkbox" ${checked} />
+      <span class="qtext">${text}</span>
+      <div class="qactions">
+        <button data-action="copy" data-q="${escapeAttr(plain)}">Copy Q</button>
+        <button data-action="copy-prompt" data-q="${escapeAttr(plain)}">Copy as AI prompt</button>
+      </div>
+    </li>
+  `;
+}
+function stripHtml(s) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = s;
+  return tmp.textContent || tmp.innerText || "";
+}
+function escapeAttr(s) {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/* ============== INTERACTIONS ============== */
+const toast = document.getElementById("toast");
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove("show"), 1400);
+}
+
+document.addEventListener("click", (e) => {
+  const cb = e.target.closest(".checkbox");
+  if (cb) {
+    const li = cb.closest("li.q");
+    const id = li.dataset.id;
+    stored[id] = cb.checked;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    li.classList.toggle("done", cb.checked);
+    updateProgress();
+    return;
+  }
+  const btn = e.target.closest("button[data-action]");
+  if (btn) {
+    const text = decodeAttr(btn.dataset.q);
+    if (btn.dataset.action === "copy") {
+      navigator.clipboard.writeText(text);
+      showToast("Question copied!");
+    } else if (btn.dataset.action === "copy-prompt") {
+      const prompt = `I'm studying Asynchronous JavaScript. Please evaluate my answer to the following question. Be honest, point out gaps, and give a short ideal answer at the end.\n\nQuestion: ${text}\n\nMy answer:\n<paste your answer here>`;
+      navigator.clipboard.writeText(prompt);
+      showToast("AI prompt copied!");
+    }
+  }
+});
+function decodeAttr(s) {
+  return s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+
+const themeBtn = document.getElementById("themeBtn");
+const savedTheme = localStorage.getItem("async_js_theme") || "dark";
+document.body.dataset.theme = savedTheme;
+themeBtn.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+themeBtn.addEventListener("click", () => {
+  const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+  document.body.dataset.theme = next;
+  themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+  localStorage.setItem("async_js_theme", next);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all progress?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  document.querySelectorAll(".checkbox").forEach(cb => { cb.checked = false; cb.closest("li.q").classList.remove("done"); });
+  Object.keys(stored).forEach(k => delete stored[k]);
+  updateProgress();
+  showToast("Progress reset");
+});
+
+function updateProgress() {
+  const done = Object.values(stored).filter(Boolean).length;
+  document.getElementById("progressFill").style.width = (done / totalQs * 100) + "%";
+  document.getElementById("progressText").textContent = `${done} / ${totalQs}`;
+  TOPICS.forEach(t => {
+    const total = (t.theory?.length||0) + (t.practical?.length||0) + (t.predict?.length||0);
+    let count = 0;
+    ["t","p","x"].forEach(k => {
+      const arr = k==="t"?t.theory:k==="p"?t.practical:t.predict;
+      if (!arr) return;
+      for (let i=0;i<arr.length;i++) if (stored[`${t.id}-${k}-${i}`]) count++;
+    });
+    const el = document.querySelector(`[data-side-count="${t.id}"]`);
+    if (el) el.textContent = `${count}/${total}`;
+  });
+}
+updateProgress();
+
+const links = document.querySelectorAll("aside a[data-topic]");
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      links.forEach(l => l.classList.toggle("active", l.dataset.topic === entry.target.id));
+    }
+  });
+}, { rootMargin: "-30% 0px -60% 0px" });
+TOPICS.forEach(t => {
+  const el = document.getElementById(t.id);
+  if (el) observer.observe(el);
+});
+</script>
+</body>
+</html>
